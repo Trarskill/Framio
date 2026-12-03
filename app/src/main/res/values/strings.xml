@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Framio</string>
+    <string name="title_status">Status</string>
+    <string name="title_camera_settings">Camera Settings</string>
+    <string name="label_select_camera">Select Camera:</string>
+    <string name="label_resolution">Resolution:</string>
+    <string name="target_fps">Target: 24 FPS</string>
+    <string name="jpeg_quality">JPEG Quality: 85%</string>
+    <string name="title_connection_settings">Connection Settings</string>
+    <string name="label_wifi_url">Wi-Fi URL:</string>
+    <string name="label_usb_url">USB tethering URL:</string>
+    <string name="default_wifi_url">Wi-Fi network not detected</string>
+    <string name="default_usb_url">USB network not detected</string>
+    <string name="network_not_detected">Network not detected</string>
+    <string name="wifi_network_not_detected">Wi-Fi network not detected</string>
+    <string name="usb_network_not_detected">USB network not detected</string>
+    <string name="usb_network_detected">USB network detected</string>
+    <string name="usb_disconnected">USB disconnected</string>
+    <string name="usb_address_unavailable">Address unavailable</string>
+    <string name="usb_select_network">Select USB network</string>
+    <string name="usb_select_address">Select an address</string>
+    <string name="btn_open_tethering_settings">Open tethering settings</string>
+    <string name="btn_refresh_connection">Refresh connection</string>
+    <string name="settings_unavailable">System settings are unavailable</string>
+    <string name="title_stream_info">Stream Info</string>
+    <string name="label_connected_clients">Connected clients: %d</string>
+    <string name="label_active_resolution">Resolution: %s</string>
+    <string name="label_actual_fps">Actual FPS: %.1f</string>
+
+    <string name="status_stopped">Server stopped</string>
+    <string name="status_starting">Starting&#8230;</string>
+    <string name="status_waiting">Waiting for connection</string>
+    <string name="status_streaming">Streaming</string>
+    <string name="status_stopping">Stopping&#8230;</string>
+    <string name="status_error">Error</string>
+    <string name="btn_start">Start streaming</string>
+    <string name="btn_stop">Stop streaming</string>
+    <string name="mode_wifi">Wi-Fi</string>
+    <string name="mode_usb">USB tethering</string>
+    <string name="cam_back">Back Camera</string>
+    <string name="cam_front">Front Camera</string>
+</resources>

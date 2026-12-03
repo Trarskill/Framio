@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Framio - Camera Stream</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        html, body {
+            width: 100vw;
+            height: 100vh;
+            margin: 0;
+            padding: 0;
+            background-color: #000000;
+            overflow: hidden;
+        }
+        canvas {
+            width: 100vw;
+            height: 100vh;
+            object-fit: cover;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="video" aria-label="Camera stream"></canvas>
+    <script>
+    (() => {
+        const canvas = document.getElementById('video');
+        const context = canvas.getContext('2d', {alpha: false});
+        const decoder = new TextDecoder('ascii');
+        const retryMs = 2500;
+        const maxFrameBytes = 32 * 1024 * 1024;
+        let active = true, controller, retryTimer, watchdog;
+
+        async function connect() {
+            if (!active) return;
+            const attempt = new AbortController();
+            controller = attempt;
+            let reader;
+            const armWatchdog = () => {
+                clearTimeout(watchdog);
+                watchdog = setTimeout(() => attempt.abort(), 3000);
+            };
+            armWatchdog();
+            try {
+                const response = await fetch('/video', {cache: 'no-store', signal: attempt.signal});
+                if (!response.ok || !response.body) throw new Error('Stream unavailable');
+                const type = response.headers.get('content-type') || '';
+                if (!/multipart\/x-mixed-replace/i.test(type)) throw new Error('Invalid stream');
+                reader = response.body.getReader();
+                let chunk = new Uint8Array(0), offset = 0;
+                // Consume one part at a time; never retain a frame history or decode queue.
+                async function fill() {
+                    if (offset < chunk.length) return;
+                    const next = await reader.read();
+                    if (next.done) throw new Error('Stream ended');
+                    chunk = next.value;
+                    offset = 0;
+                    if (!chunk.length) await fill();
+                }
+                async function line() {
+                    const bytes = [];
+                    while (bytes.length < 4096) {
+                        await fill();
+                        const byte = chunk[offset++];
+                        if (byte === 10) return decoder.decode(new Uint8Array(bytes)).trim();
+                        bytes.push(byte);
+                    }
+                    throw new Error('Oversized header');
+                }
+                while (active && !attempt.signal.aborted) {
+                    let boundary = await line();
+                    if (!boundary) boundary = await line();
+                    if (boundary !== '--frame') throw new Error('Invalid boundary');
+                    let length = 0, jpeg = false, header;
+                    let headerCount = 0;
+                    while ((header = await line()) !== '') {
+                        if (++headerCount > 16) throw new Error('Too many headers');
+                        if (/^content-length:/i.test(header)) length = Number(header.split(':')[1].trim());
+                        if (/^content-type:\s*image\/jpeg$/i.test(header)) jpeg = true;
+                    }
+                    if (!jpeg || !Number.isInteger(length) || length < 4 || length > maxFrameBytes)
+                        throw new Error('Invalid JPEG length');
+                    const bytes = new Uint8Array(length);
+                    for (let pos = 0; pos < length;) {
+                        await fill();
+                        const count = Math.min(length - pos, chunk.length - offset);
+                        bytes.set(chunk.subarray(offset, offset + count), pos);
+                        offset += count;
+                        pos += count;
+                    }
+                    let bitmap;
+                    try {
+                        bitmap = await createImageBitmap(new Blob([bytes], {type: 'image/jpeg'}));
+                        if (!active || attempt.signal.aborted) break;
+                        // Resize only after successful decoding; never clear on network errors.
+                        if (canvas.width !== bitmap.width || canvas.height !== bitmap.height) {
+                            canvas.width = bitmap.width;
+                            canvas.height = bitmap.height;
+                        }
+                        context.drawImage(bitmap, 0, 0);
+                        armWatchdog();
+                    } catch (error) {
+                        // A corrupt frame must not replace the last successfully decoded image.
+                    } finally {
+                        if (bitmap) bitmap.close();
+                    }
+                }
+            } catch (error) {
+                // The canvas owns its pixels independently of the connection.
+            } finally {
+                clearTimeout(watchdog);
+                attempt.abort();
+                if (reader) {
+                    try { await reader.cancel(); } catch (error) { }
+                    reader.releaseLock();
+                }
+                if (active) {
+                    retryTimer = setTimeout(connect, retryMs);
+                }
+            }
+        }
+        window.addEventListener('pagehide', () => {
+            active = false;
+            clearTimeout(retryTimer);
+            clearTimeout(watchdog);
+            if (controller) controller.abort();
+            canvas.width = canvas.height = 0;
+        });
+        window.addEventListener('pageshow', event => {
+            if (event.persisted) { active = true; connect(); }
+        });
+        connect();
+    })();
+    </script>
+</body>
+</html>

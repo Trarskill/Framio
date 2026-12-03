@@ -1,0 +1,84 @@
+
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+
+    <!-- Webcam stand -->
+    <path
+        android:fillColor="#7020D5"
+        android:pathData="M49,81 H71 V99 H49 Z" />
+
+    <!-- Stand base -->
+    <path
+        android:fillColor="#9224EF"
+        android:pathData="M37,96 H83 Q88,96 88,101
+                          Q88,106 83,106 H37
+                          Q32,106 32,101 Q32,96 37,96 Z" />
+
+    <!-- Webcam body -->
+    <group>
+
+        <clip-path
+            android:pathData="M42,15 H78
+                              Q101,15 101,38
+                              V70 Q101,93 78,93
+                              H42 Q19,93 19,70
+                              V38 Q19,15 42,15 Z" />
+
+        <path
+            android:fillColor="#A020F0"
+            android:pathData="M19,15 H101 V93 H19 Z" />
+
+        <!-- Light purple segment -->
+        <path
+            android:fillColor="#BD35FF"
+            android:pathData="M0,5 H120 V90 Z" />
+
+        <!-- Purple segment -->
+        <path
+            android:fillColor="#7B18DD"
+            android:pathData="M0,44 L120,102 H0 Z" />
+
+        <!-- Dark purple segment -->
+        <path
+            android:fillColor="#6515C5"
+            android:pathData="M0,70 L120,115 H0 Z" />
+
+    </group>
+
+    <!-- White lens frame -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M51,30 H69
+                          Q85,30 85,46
+                          V62 Q85,78 69,78
+                          H51 Q35,78 35,62
+                          V46 Q35,30 51,30 Z" />
+
+    <!-- Lens -->
+    <path
+        android:fillColor="#6618C9"
+        android:pathData="M54,38 H66
+                          Q77,38 77,49
+                          V59 Q77,70 66,70
+                          H54 Q43,70 43,59
+                          V49 Q43,38 54,38 Z" />
+
+    <!-- Lens reflection -->
+    <path
+        android:fillColor="#BD35FF"
+        android:pathData="M45,43 L74,65
+                          Q77,62 77,59
+                          V49 Q77,38 66,38
+                          H58 Q48,38 45,43 Z" />
+
+    <!-- White indicator -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M88,24
+                          A4,4 0,1 1,88,32
+                          A4,4 0,1 1,88,24 Z" />
+
+</vector>
